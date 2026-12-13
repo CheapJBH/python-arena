@@ -12,6 +12,7 @@ import robotRoutes from './routes/robots';
 import arenaRoutes from './routes/arena';
 import teacherRoutes from './routes/teacher';
 import codeRoutes from './routes/code';
+import updateRoutes from './routes/update';
 
 const MIME: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
@@ -58,6 +59,7 @@ export async function buildApp(): Promise<FastifyInstance> {
   await app.register(arenaRoutes, { prefix: '/api' });
   await app.register(teacherRoutes, { prefix: '/api' });
   await app.register(codeRoutes, { prefix: '/api/code' });
+  await app.register(updateRoutes, { prefix: '/api' });
 
   const dist = env.webDist || path.resolve(process.cwd(), '../web/dist');
   const cache = new Map<string, { body: Buffer; type: string }>();

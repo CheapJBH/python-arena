@@ -5,6 +5,7 @@ import { Magnetic } from '../components/motion';
 import { Onboarding } from '../components/onboarding';
 import { api } from '../lib/api';
 import { ReturnReport } from '../components/return-report';
+import { UpdateBar } from '../components/update-bar';
 
 const STUDENT_NAV = [
   { to: '/', label: 'HOME', end: true, icon: 'M3 10.5 12 3l9 7.5M5.5 9.5V21h13V9.5' },
@@ -49,6 +50,7 @@ export function Shell() {
 
   return (
     <div className="app">
+      <UpdateBar />
       <header className="topbar">
         <NavLink to="/" className="brand">
           <Mark />

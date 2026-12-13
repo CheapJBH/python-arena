@@ -1,5 +1,5 @@
 import { build } from 'esbuild';
-import { cp, mkdir, rm } from 'node:fs/promises';
+import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 const root = process.cwd();
@@ -33,5 +33,8 @@ await cp(path.join(root, 'apps/worker/runner.py'), path.join(app, 'worker', 'run
 
 const pglite = path.join(root, 'node_modules/@electric-sql/pglite');
 await cp(pglite, path.join(app, 'node_modules/@electric-sql/pglite'), { recursive: true, dereference: true });
+
+const meta = JSON.parse(await readFile(path.join(root, 'package.json'), 'utf8'));
+await writeFile(path.join(stage, 'version.json'), JSON.stringify({ version: meta.version, builtAt: new Date().toISOString() }, null, 2));
 
 console.log('staged to', app);
