@@ -42,6 +42,7 @@ const THEME: Record<string, { bg: string; grid: number; obstacle: number; edge: 
 export class ArenaScene extends Phaser.Scene {
   private playback: Playback;
   private gfx!: Phaser.GameObjects.Graphics;
+  private bgGfx!: Phaser.GameObjects.Graphics;
   private labels = new Map<string, Phaser.GameObjects.Text>();
   private dmgPool: Phaser.GameObjects.Text[] = [];
   private dmgIndex = 0;
@@ -57,7 +58,9 @@ export class ArenaScene extends Phaser.Scene {
 
   create(): void {
     this.cameras.main.setBackgroundColor('#08080a');
-    this.gfx = this.add.graphics();
+    this.bgGfx = this.add.graphics().setDepth(-20);
+    this.gfx = this.add.graphics().setDepth(0);
+    this.paintStatic();
 
     for (const f of this.playback.replay.fighters) {
       this.chassisOf.set(f.robotId, f.chassis);
@@ -89,7 +92,10 @@ export class ArenaScene extends Phaser.Scene {
       this.dmgPool.push(t);
     }
 
-    this.scale.on('resize', () => this.render());
+    this.scale.on('resize', () => {
+      this.paintStatic();
+      this.render();
+    });
   }
 
   update(_time: number, delta: number): void {
@@ -133,11 +139,11 @@ export class ArenaScene extends Phaser.Scene {
     this.tweens.add({ targets: t, y: y - 54, alpha: 0, duration: 620, ease: 'Cubic.easeOut', onComplete: () => t.setVisible(false) });
   }
 
-  private render(): void {
-    const g = this.gfx;
+  private paintStatic(): void {
+    const g = this.bgGfx;
+    if (!g) return;
     const map = MAPS[this.playback.replay.map];
     const theme = THEME[this.playback.replay.map] ?? THEME.INDUSTRIAL;
-    this.cameras.main.setBackgroundColor(theme.bg);
     g.clear();
 
     g.lineStyle(1, theme.grid, 1);
@@ -165,6 +171,12 @@ export class ArenaScene extends Phaser.Scene {
       g.lineTo(o.x + o.w - 8, o.y + o.h - 8);
       g.strokePath();
     }
+  }
+
+  private render(): void {
+    const g = this.gfx;
+    this.cameras.main.setBackgroundColor(THEME[this.playback.replay.map]?.bg ?? THEME.INDUSTRIAL.bg);
+    g.clear();
 
     const snap = this.playback.battle.snapshot();
 

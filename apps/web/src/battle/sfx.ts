@@ -45,23 +45,35 @@ function tone(freq: number, duration: number, type: OscillatorType, gain: number
   osc.stop(ctx.currentTime + duration + 0.02);
 }
 
-function noise(duration: number, gain: number, cutoff: number): void {
-  if (!ctx || !enabled || ctx.state !== 'running') return;
-  const frames = Math.floor(ctx.sampleRate * duration);
+let noiseCache: AudioBuffer | null = null;
+
+function noiseBuffer(): AudioBuffer | null {
+  if (!ctx) return null;
+  if (noiseCache) return noiseCache;
+  const frames = Math.floor(ctx.sampleRate * 0.6);
   const buffer = ctx.createBuffer(1, frames, ctx.sampleRate);
   const data = buffer.getChannelData(0);
   for (let i = 0; i < frames; i++) {
     data[i] = (Math.random() * 2 - 1) * (1 - i / frames) ** 2;
   }
+  noiseCache = buffer;
+  return buffer;
+}
+
+function noise(duration: number, gain: number, cutoff: number): void {
+  if (!ctx || !enabled || ctx.state !== 'running') return;
+  const buffer = noiseBuffer();
+  if (!buffer) return;
   const src = ctx.createBufferSource();
   src.buffer = buffer;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
   filter.frequency.value = cutoff;
   const amp = ctx.createGain();
-  amp.gain.value = gain;
+  amp.gain.setValueAtTime(gain, ctx.currentTime);
+  amp.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + duration);
   src.connect(filter).connect(amp).connect(ctx.destination);
-  src.start();
+  src.start(ctx.currentTime, 0, duration);
 }
 
 export function playSfx(kind: 'hit' | 'boom' | 'death' | 'win' | 'skill' | 'shoot'): void {

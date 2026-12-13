@@ -45,6 +45,15 @@ export function BattleStage({ replay, onFinished, autoNext, onNext, showLog = tr
   const [dragging, setDragging] = useState(false);
   const logId = useRef(0);
   const finishedRef = useRef(false);
+  const redName = useRef<HTMLDivElement | null>(null);
+  const blueName = useRef<HTMLDivElement | null>(null);
+  const redFill = useRef<HTMLElement | null>(null);
+  const blueFill = useRef<HTMLElement | null>(null);
+  const redMeta = useRef<HTMLDivElement | null>(null);
+  const blueMeta = useRef<HTMLDivElement | null>(null);
+  const clockRef = useRef<HTMLSpanElement | null>(null);
+  const fillRef = useRef<HTMLDivElement | null>(null);
+  const knobRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     const onChange = () => {
@@ -147,9 +156,49 @@ export function BattleStage({ replay, onFinished, autoNext, onNext, showLog = tr
         playSfx('win');
         onFinished?.();
       }
-    }, 120);
+    }, 500);
     return () => window.clearInterval(timer);
   }, [playback, onFinished]);
+
+  useEffect(() => {
+    let raf = 0;
+    let lastSec = -1;
+    const tick = () => {
+      const b = playback.battle;
+      let rh = 0;
+      let rm = 0;
+      let ra = 0;
+      let bh = 0;
+      let bm = 0;
+      let ba = 0;
+      for (const r of b.robots) {
+        if (r.side === 'RED') {
+          rh += Math.max(0, r.hp);
+          rm += r.maxHp;
+          if (r.alive) ra += 1;
+        } else {
+          bh += Math.max(0, r.hp);
+          bm += r.maxHp;
+          if (r.alive) ba += 1;
+        }
+      }
+      if (redFill.current) redFill.current.style.width = `${Math.max(0, Math.min(100, (rh / (rm || 1)) * 100))}%`;
+      if (blueFill.current) blueFill.current.style.width = `${Math.max(0, Math.min(100, (bh / (bm || 1)) * 100))}%`;
+      if (redMeta.current) redMeta.current.textContent = `${Math.round(rh)} / ${rm} · ${ra} 存活`;
+      if (blueMeta.current) blueMeta.current.textContent = `${Math.round(bh)} / ${bm} · ${ba} 存活`;
+      const sec = Math.floor(b.elapsed);
+      if (clockRef.current && sec !== lastSec) {
+        clockRef.current.textContent = clock(b.elapsed);
+        lastSec = sec;
+      }
+      const p = Math.min(1, (b.elapsed * 1000) / Math.max(1, replay.durationMs));
+      if (fillRef.current) fillRef.current.style.width = `${p * 100}%`;
+      if (knobRef.current) knobRef.current.style.left = `${p * 100}%`;
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [playback, replay]);
 
   useEffect(() => {
     const boot = () => initAudio();
@@ -189,32 +238,20 @@ export function BattleStage({ replay, onFinished, autoNext, onNext, showLog = tr
         <div ref={hostRef} style={{ position: 'absolute', inset: 0 }} />
         <div className="arena-hud">
           <div className="hud-top">
-            {hud && (
-              <>
-                <div className="hud-side">
-                  <div className="nm">{hud.red.name}</div>
-                  <div className="hp">
-                    <i style={{ width: `${Math.max(0, Math.min(100, (hud.red.hp / hud.red.max) * 100))}%` }} />
-                  </div>
-                  <div className="mono" style={{ fontSize: 10, color: '#85837d', marginTop: 4 }}>
-                    {Math.round(hud.red.hp)} / {hud.red.max} · {hud.red.alive} 存活
-                  </div>
-                </div>
-                <div className="hud-clock">
-                  {clock(hud.time)}
-                  <span style={{ color: '#5c5b57' }}> / {clock(replay.durationMs / 1000)}</span>
-                </div>
-                <div className="hud-side right">
-                  <div className="nm">{hud.blue.name}</div>
-                  <div className="hp">
-                    <i style={{ width: `${Math.max(0, Math.min(100, (hud.blue.hp / hud.blue.max) * 100))}%` }} />
-                  </div>
-                  <div className="mono" style={{ fontSize: 10, color: '#85837d', marginTop: 4 }}>
-                    {Math.round(hud.blue.hp)} / {hud.blue.max} · {hud.blue.alive} 存活
-                  </div>
-                </div>
-              </>
-            )}
+            <div className="hud-side">
+              <div className="nm" ref={redName}>{hud?.red.name ?? ''}</div>
+              <div className="hp"><i ref={redFill} style={{ width: '0%' }} /></div>
+              <div className="mono" ref={redMeta} style={{ fontSize: 10, color: '#85837d', marginTop: 4 }} />
+            </div>
+            <div className="hud-clock">
+              <span ref={clockRef}>0:00</span>
+              <span style={{ color: '#5c5b57' }}> / {clock(replay.durationMs / 1000)}</span>
+            </div>
+            <div className="hud-side right">
+              <div className="nm" ref={blueName}>{hud?.blue.name ?? ''}</div>
+              <div className="hp"><i ref={blueFill} style={{ width: '0%' }} /></div>
+              <div className="mono" ref={blueMeta} style={{ fontSize: 10, color: '#85837d', marginTop: 4 }} />
+            </div>
           </div>
         </div>
         {full && (
@@ -264,8 +301,8 @@ export function BattleStage({ replay, onFinished, autoNext, onNext, showLog = tr
             if (e.key === 'ArrowLeft') playback.seek(progress - 0.05);
           }}
         >
-          <div className="seekbar-fill" style={{ width: `${progress * 100}%` }} />
-          <div className="seekbar-knob" style={{ left: `${progress * 100}%` }} />
+          <div className="seekbar-fill" ref={fillRef} style={{ width: '0%' }} />
+          <div className="seekbar-knob" ref={knobRef} style={{ left: '0%' }} />
         </div>
       )}
 
