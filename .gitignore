@@ -1,0 +1,9 @@
+node_modules
+dist
+.env
+*.log
+apps/web/dist
+apps/server/dist
+apps/worker/__pycache__
+*.pyc
+.DS_Store
