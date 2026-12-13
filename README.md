@@ -58,7 +58,7 @@ pnpm --filter @arena/server start
 
 ## 宣传片
 
-[docs/promo.mp4](docs/promo.mp4) · 27 秒 · 1080p
+[docs/promo.mp4](docs/promo.mp4) · 31 秒 · 1080p · 带音效
 
 ## 界面
 
