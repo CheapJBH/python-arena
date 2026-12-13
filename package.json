@@ -11,5 +11,8 @@
     "db:seed": "pnpm --filter @arena/server seed",
     "test": "pnpm -r test",
     "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2"
   }
 }
