@@ -3,10 +3,11 @@ import path from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { DEFAULT_LOADOUTS, loadoutCost } from '@arena/shared';
 import type { ChassisId, Loadout, WeaponId, SkillId } from '@arena/shared';
-import { one, pool, q } from '../src/db';
+import { closeDb, one, q } from '../src/db';
+import { env } from '../src/env';
 import { hashPassword } from '../src/auth';
 
-const ROOT = path.resolve(process.cwd(), '../..');
+const ROOT = env.appRoot || path.resolve(process.cwd(), '../..');
 
 async function readTemplate(name: string): Promise<string> {
   return readFile(path.join(ROOT, 'templates', `${name}.py`), 'utf8');
@@ -77,7 +78,7 @@ async function main(): Promise<void> {
   const studentCount = await one<{ n: number }>('SELECT COUNT(*)::int AS n FROM users WHERE role = $1', ['STUDENT']);
   console.log(`seed done: ${robotCount?.n} robots, ${studentCount?.n} students, teacher=${teacherId}, student=${studentId}`);
   console.log('demo accounts: teacher / Teach@2026 , student / Student@2026');
-  await pool.end();
+  await closeDb();
 }
 
 main().catch((err) => {

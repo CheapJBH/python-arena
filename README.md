@@ -1,5 +1,7 @@
 # PYTHON ARENA
 
+![竞技场](docs/screenshots/03-arena.png)
+
 真实 Python 代码驱动的机器人自动对战平台。学生写 `think(state)`，服务器在隔离 Docker 容器里执行，双方 AI 自动移动、索敌、攻击、放技能，最后保存比赛与回放。
 
 - 前端：React 18 + Vite + Tailwind v4 + Monaco Editor + Phaser 3
@@ -53,6 +55,40 @@ pnpm --filter @arena/server start
 ```
 
 打开 `http://localhost:8787`。
+
+## 界面
+
+| 作战台 | 工作台 |
+| --- | --- |
+| ![](docs/screenshots/01-home.png) | ![](docs/screenshots/02-workshop.png) |
+
+| 观战 | 排行榜 |
+| --- | --- |
+| ![](docs/screenshots/03-arena.png) | ![](docs/screenshots/04-rankings.png) |
+
+## Windows 离线版（学校机房）
+
+机房不能联网也能跑。解压后双击 `start.bat`，浏览器自动打开。
+
+- 不需要安装 Node、Python、Docker、数据库
+- 数据库用 PGlite（Postgres 的 WASM 版），数据在 `data` 目录，备份就是复制文件夹
+- 内置嵌入式 Python 执行学生代码；没有 Docker 时页面顶部会标红提示「本地模式，未做系统级隔离」
+- 装了 Docker Desktop 并加载 `arena-worker:1` 镜像时，自动切回容器隔离
+
+安装包由 GitHub Actions 在 Windows runner 上构建：
+
+```
+Actions → build-windows → 最新一次运行 → Artifacts → PYTHON-ARENA-windows.zip
+```
+
+本地自己构建：
+
+```bash
+node scripts/build-windows.mjs
+# 然后把 node.exe、嵌入式 Python 放进 dist-windows/，复制 windows/* 到根目录
+```
+
+使用说明见 `windows/README.txt`。
 
 ## 线上实例
 

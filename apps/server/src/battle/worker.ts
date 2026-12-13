@@ -1,5 +1,8 @@
 import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process';
+import path from 'node:path';
 import { env } from '../env';
+
+const LOCAL = env.workerMode === 'local';
 
 interface Decision {
   ok: boolean;
@@ -28,7 +31,12 @@ export class PythonWorker {
       '--label', 'arena=worker',
       env.workerImage,
     ];
-    this.proc = spawn('docker', args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    if (LOCAL) {
+      const script = env.workerScript || path.resolve(process.cwd(), 'worker', 'runner.py');
+      this.proc = spawn(env.pythonBin, ['-I', '-B', script], { stdio: ['pipe', 'pipe', 'pipe'] });
+    } else {
+      this.proc = spawn('docker', args, { stdio: ['pipe', 'pipe', 'pipe'] });
+    }
     this.proc.stdout.on('data', (chunk: Buffer) => this.onData(chunk));
     this.proc.stderr.on('data', () => undefined);
     this.proc.on('exit', () => {

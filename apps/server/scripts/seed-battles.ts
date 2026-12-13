@@ -3,7 +3,7 @@ import type { BattleSetup } from '@arena/shared';
 import { runBattle } from '../src/battle/runner';
 import { persistMatch } from '../src/battle/store';
 import { loadFighter } from '../src/battle/matchmaker';
-import { q, pool } from '../src/db';
+import { closeDb, q } from '../src/db';
 
 const PAIRS: Array<[number, number]> = [
   [0, 1], [2, 3], [4, 5], [6, 7], [8, 0],
@@ -17,7 +17,7 @@ async function main(): Promise<void> {
   const bots = await q<{ id: string; name: string }>('SELECT robot_id AS id, name FROM system_bots ORDER BY rating');
   if (bots.length < 3) {
     console.log('not enough bots');
-    await pool.end();
+    await closeDb();
     return;
   }
 
@@ -56,7 +56,7 @@ async function main(): Promise<void> {
     console.log(`${i + 1}. ${fa.name} vs ${fb.name} -> ${result.battle.outcome} ${Math.round(result.battle.elapsed)}s ${id}`);
   }
 
-  await pool.end();
+  await closeDb();
 }
 
 main().catch((err) => {

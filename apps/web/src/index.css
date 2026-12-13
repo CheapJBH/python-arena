@@ -50,6 +50,16 @@ p { margin: 0; }
 .accent { color: var(--accent); }
 .upper { text-transform: uppercase; letter-spacing: 0.16em; font-size: 10px; font-weight: 600; }
 
+.local-banner {
+  background: #fbe9e6;
+  color: #8c2318;
+  border-bottom: 1px solid #f0c8c1;
+  padding: 8px 16px;
+  font-size: 12px;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+
 .app {
   min-height: 100%;
   display: flex;

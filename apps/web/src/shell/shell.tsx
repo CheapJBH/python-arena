@@ -3,6 +3,7 @@ import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
 import { Magnetic } from '../components/motion';
 import { Onboarding } from '../components/onboarding';
+import { api } from '../lib/api';
 import { ReturnReport } from '../components/return-report';
 
 const STUDENT_NAV = [
@@ -35,6 +36,13 @@ export function Shell() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [help, setHelp] = useState(() => !localStorage.getItem('arena_onboarded'));
+  const [localMode, setLocalMode] = useState(false);
+
+  useEffect(() => {
+    api<{ workerMode?: string }>('/health')
+      .then((res) => setLocalMode(res.workerMode === 'local'))
+      .catch(() => undefined);
+  }, []);
 
   if (!user) return null;
   const items = user.role === 'STUDENT' ? STUDENT_NAV : TEACHER_NAV;
@@ -76,6 +84,11 @@ export function Shell() {
           </button>
         </div>
       </header>
+      {localMode && (
+        <div className="local-banner">
+          本地模式：学生代码在本机 Python 子进程执行，未做系统级隔离，仅建议在受信任内网使用
+        </div>
+      )}
       <Outlet />
       {help && <Onboarding onClose={() => setHelp(false)} />}
       <ReturnReport blocked={help} />

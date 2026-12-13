@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { MAP_IDS, loadoutCost } from '@arena/shared';
 import type { BattleSetup, ChassisId, Loadout } from '@arena/shared';
-import { one, pool, q } from '../src/db';
+import { closeDb, one, q } from '../src/db';
 import { runBattle } from '../src/battle/runner';
 import { persistMatch } from '../src/battle/store';
 import { loadFighter } from '../src/battle/matchmaker';
@@ -116,7 +116,7 @@ async function main(): Promise<void> {
     console.log(`elite battle ${a.name} vs ${b.name} -> ${result.battle.outcome} ${Math.round(result.battle.elapsed)}s ${id}`);
   }
 
-  await pool.end();
+  await closeDb();
 }
 
 main().catch((err) => {

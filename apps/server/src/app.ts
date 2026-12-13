@@ -51,7 +51,7 @@ export async function buildApp(): Promise<FastifyInstance> {
     reply.code(status).send({ error: (error as Error).message || '服务器错误' });
   });
 
-  app.get('/api/health', async () => ({ ok: true, engine: '1.0.0' }));
+  app.get('/api/health', async () => ({ ok: true, engine: '1.0.0', workerMode: env.workerMode, localDb: !process.env.DATABASE_URL }));
 
   await app.register(authRoutes, { prefix: '/api/auth' });
   await app.register(robotRoutes, { prefix: '/api/robots' });

@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { one, pool } from '../src/db';
+import { closeDb, one, q } from '../src/db';
 import { hashPassword } from '../src/auth';
 
 const ROOT = path.resolve(process.cwd(), '../..');
@@ -30,15 +30,15 @@ async function main(): Promise<void> {
     const seq = await one<{ next: number }>('SELECT COALESCE(MAX(seq),0)+1 AS next FROM robot_versions WHERE robot_id = $1', [robot.id]);
     const next = Number(seq?.next ?? 1);
     const versionText = next === 1 ? 'V1.0' : `V1.${next - 1}`;
-    await pool.query(
+    await q(
       `INSERT INTO robot_versions (robot_id, seq, version_text, code, config, code_hash, note)
        VALUES ($1,$2,$3,$4,$5,$6,'system refresh')`,
       [robot.id, next, versionText, code, JSON.stringify(config?.loadout ?? {}), `${name}-v${next}`],
     );
-    await pool.query('UPDATE robots SET draft_code = $2, updated_at = now() WHERE id = $1', [robot.id, code]);
+    await q('UPDATE robots SET draft_code = $2, updated_at = now() WHERE id = $1', [robot.id, code]);
     console.log('updated', name, versionText);
   }
-  await pool.end();
+  await closeDb();
 }
 
 main().catch((err) => {

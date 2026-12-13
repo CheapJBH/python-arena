@@ -1,0 +1,68 @@
+name: build-windows
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Enable pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@9.15.0 --activate
+
+      - name: Install
+        run: pnpm install --frozen-lockfile=false
+
+      - name: Typecheck and test
+        run: |
+          pnpm -r typecheck
+          pnpm --filter @arena/engine test
+
+      - name: Build web
+        run: pnpm --filter @arena/web build
+
+      - name: Stage app
+        run: node scripts/build-windows.mjs
+
+      - name: Bundle node.exe
+        shell: pwsh
+        run: |
+          $node = (Get-Command node).Source
+          New-Item -ItemType Directory -Force -Path dist-windows/node | Out-Null
+          Copy-Item $node dist-windows/node/node.exe
+
+      - name: Bundle embedded Python
+        shell: pwsh
+        run: |
+          $url = "https://www.python.org/ftp/python/3.12.8/python-3.12.8-embed-amd64.zip"
+          Invoke-WebRequest -Uri $url -OutFile python-embed.zip
+          Expand-Archive python-embed.zip -DestinationPath dist-windows/python
+          Remove-Item python-embed.zip
+
+      - name: Copy launcher scripts
+        shell: pwsh
+        run: |
+          Copy-Item windows/* dist-windows/ -Force
+          Get-ChildItem dist-windows
+
+      - name: Zip
+        shell: pwsh
+        run: |
+          Compress-Archive -Path dist-windows/* -DestinationPath PYTHON-ARENA-windows.zip -Force
+          Get-Item PYTHON-ARENA-windows.zip | Select-Object Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PYTHON-ARENA-windows
+          path: PYTHON-ARENA-windows.zip
+          retention-days: 30

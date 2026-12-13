@@ -11,4 +11,8 @@ export const env = {
   adminPassword: process.env.ADMIN_PASSWORD ?? 'arena-admin-2026',
   battleDurationMs: Number(process.env.BATTLE_DURATION_MS ?? 300000),
   webDist: process.env.WEB_DIST ?? '',
+  appRoot: process.env.APP_ROOT ?? '',
+  pythonBin: process.env.PYTHON_BIN ?? (process.platform === 'win32' ? 'python' : 'python3'),
+  workerScript: process.env.WORKER_SCRIPT ?? '',
+  migrationsDir: process.env.MIGRATIONS_DIR ?? '',
 };
