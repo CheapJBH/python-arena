@@ -56,6 +56,10 @@ pnpm --filter @arena/server start
 
 打开 `http://localhost:8787`。
 
+## 宣传片
+
+[docs/promo.mp4](docs/promo.mp4) · 27 秒 · 1080p
+
 ## 界面
 
 | 作战台 | 工作台 |
