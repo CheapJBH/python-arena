@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
+import { api } from '../lib/api';
 import { DecryptedText, Particles } from '../components/motion';
 
 export function Login() {
@@ -15,7 +16,14 @@ export function Login() {
   const [inviteCode, setInviteCode] = useState('');
   const [teacherCode, setTeacherCode] = useState('');
   const [error, setError] = useState('');
+  const [requireInvite, setRequireInvite] = useState(false);
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    api<{ requireInvite: boolean }>('/auth/config')
+      .then((res) => setRequireInvite(res.requireInvite))
+      .catch(() => setRequireInvite(false));
+  }, []);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -29,7 +37,7 @@ export function Login() {
           username: username.trim(),
           password,
           displayName: displayName.trim() || undefined,
-          inviteCode: inviteCode.trim(),
+          inviteCode: inviteCode.trim() || undefined,
           teacherCode: teacherCode.trim() || undefined,
         });
       }
@@ -81,10 +89,12 @@ export function Login() {
 
           {mode === 'register' && (
             <>
-              <div className="field">
-                <label htmlFor="invite">邀请码 · 必填</label>
-                <input id="invite" className="input" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="向管理员索取" required />
-              </div>
+              {requireInvite && (
+                <div className="field">
+                  <label htmlFor="invite">邀请码 · 必填</label>
+                  <input id="invite" className="input" value={inviteCode} onChange={(e) => setInviteCode(e.target.value)} placeholder="向管理员索取" required />
+                </div>
+              )}
               <div className="field">
                 <label htmlFor="display">显示名称（可选）</label>
                 <input id="display" className="input" value={displayName} onChange={(e) => setDisplayName(e.target.value)} placeholder="排行榜展示用" />

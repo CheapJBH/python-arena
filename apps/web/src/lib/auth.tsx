@@ -13,7 +13,7 @@ interface AuthValue {
   user: User | null;
   loading: boolean;
   login: (username: string, password: string) => Promise<User>;
-  register: (payload: { username: string; password: string; displayName?: string; inviteCode: string; teacherCode?: string }) => Promise<User>;
+  register: (payload: { username: string; password: string; displayName?: string; inviteCode?: string; teacherCode?: string }) => Promise<User>;
   logout: () => Promise<void>;
   patch: (payload: { displayName?: string; pythonLevel?: number }) => Promise<void>;
 }
@@ -47,7 +47,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return res.user;
   }, []);
 
-  const register = useCallback(async (payload: { username: string; password: string; displayName?: string; inviteCode: string; teacherCode?: string }) => {
+  const register = useCallback(async (payload: { username: string; password: string; displayName?: string; inviteCode?: string; teacherCode?: string }) => {
     const res = await api<{ user: User }>('/auth/register', { method: 'POST', body: payload });
     setUser(res.user);
     return res.user;

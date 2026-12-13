@@ -13,7 +13,7 @@ const registerSchema = z.object({
   username: z.string().trim().regex(usernameRule, '用户名 2-20 位，支持中英文、数字、- _'),
   password: z.string().min(6, '密码至少 6 位').max(72),
   displayName: z.string().trim().min(1).max(24).optional(),
-  inviteCode: z.string().min(1, '请输入邀请码'),
+  inviteCode: z.string().optional(),
   teacherCode: z.string().optional(),
 });
 
@@ -23,13 +23,15 @@ const loginSchema = z.object({
 });
 
 export default async function authRoutes(app: FastifyInstance): Promise<void> {
+  app.get('/config', async () => ({ requireInvite: Boolean(env.registerInvite) }));
+
   app.post('/register', async (request, reply) => {
     const parsed = registerSchema.safeParse(request.body);
     if (!parsed.success) {
       return reply.code(400).send({ error: parsed.error.issues[0]?.message ?? '参数错误' });
     }
     const { username, password, displayName, teacherCode, inviteCode } = parsed.data;
-    if (inviteCode !== env.registerInvite) {
+    if (env.registerInvite && inviteCode !== env.registerInvite) {
       return reply.code(403).send({ error: '邀请码无效，无法注册' });
     }
     const lower = username.toLowerCase();

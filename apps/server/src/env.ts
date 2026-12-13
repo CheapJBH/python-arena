@@ -6,7 +6,7 @@ export const env = {
   workerImage: process.env.WORKER_IMAGE ?? 'arena-worker:1',
   workerMode: process.env.WORKER_MODE ?? 'docker',
   teacherInvite: process.env.TEACHER_INVITE ?? 'TEACH-2026',
-  registerInvite: process.env.REGISTER_INVITE ?? 'Ji84618639!',
+  registerInvite: process.env.REGISTER_INVITE ?? '',
   adminUser: process.env.ADMIN_USER ?? 'admin',
   adminPassword: process.env.ADMIN_PASSWORD ?? 'arena-admin-2026',
   battleDurationMs: Number(process.env.BATTLE_DURATION_MS ?? 300000),
