@@ -25,13 +25,13 @@ await build({ ...shared, entryPoints: [path.join(root, 'apps/server/src/index.ts
 await build({ ...shared, entryPoints: [path.join(root, 'apps/server/scripts/migrate.ts')], outfile: path.join(app, 'migrate.mjs') });
 await build({ ...shared, entryPoints: [path.join(root, 'apps/server/scripts/seed.ts')], outfile: path.join(app, 'seed.mjs') });
 
-await cp(path.join(root, 'apps/web/dist'), path.join(app, 'web'), { recursive: true });
-await cp(path.join(root, 'templates'), path.join(app, 'templates'), { recursive: true });
-await cp(path.join(root, 'database'), path.join(app, 'database'), { recursive: true });
-await cp(path.join(root, 'docs'), path.join(app, 'docs'), { recursive: true });
+await cp(path.join(root, 'apps/web/dist'), path.join(app, 'web'), { recursive: true, dereference: true });
+await cp(path.join(root, 'templates'), path.join(app, 'templates'), { recursive: true, dereference: true });
+await cp(path.join(root, 'database'), path.join(app, 'database'), { recursive: true, dereference: true });
+await cp(path.join(root, 'docs'), path.join(app, 'docs'), { recursive: true, dereference: true });
 await cp(path.join(root, 'apps/worker/runner.py'), path.join(app, 'worker', 'runner.py'));
 
 const pglite = path.join(root, 'node_modules/@electric-sql/pglite');
-await cp(pglite, path.join(app, 'node_modules/@electric-sql/pglite'), { recursive: true });
+await cp(pglite, path.join(app, 'node_modules/@electric-sql/pglite'), { recursive: true, dereference: true });
 
 console.log('staged to', app);
