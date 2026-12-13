@@ -5402,8 +5402,9 @@ async function local() {
   if (!pglite) {
     const mod = await import("@electric-sql/pglite");
     const dir = process.env.PGLITE_DIR ?? "data/arena";
-    pglite = new mod.PGlite(dir);
-    if (pglite?.waitReady) await pglite.waitReady;
+    const inst = new mod.PGlite(dir);
+    if (inst.waitReady) await inst.waitReady;
+    pglite = inst;
   }
   return pglite;
 }
@@ -5420,10 +5421,7 @@ async function closeDb() {
     await pool.end();
     return;
   }
-  if (pglite) {
-    const close = pglite.close;
-    if (close) await close.call(pglite);
-  }
+  if (pglite?.close) await pglite.close();
 }
 function isLocalDb() {
   return !pool;

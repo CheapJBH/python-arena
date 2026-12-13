@@ -46046,8 +46046,9 @@ async function local() {
   if (!pglite) {
     const mod = await import("@electric-sql/pglite");
     const dir = process.env.PGLITE_DIR ?? "data/arena";
-    pglite = new mod.PGlite(dir);
-    if (pglite?.waitReady) await pglite.waitReady;
+    const inst = new mod.PGlite(dir);
+    if (inst.waitReady) await inst.waitReady;
+    pglite = inst;
   }
   return pglite;
 }
